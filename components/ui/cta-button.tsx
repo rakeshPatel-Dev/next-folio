@@ -2,6 +2,7 @@ import type { LucideIcon } from "lucide-react"
 import { ArrowUpRight } from "lucide-react"
 import Link from "next/link"
 import { cn } from "@/lib/utils"
+import { TrackedLink } from "@/components/ui/tracked-link"
 
 /* ─────────────────────────────────────────────────────────────────────────────
    <CtaButton /> — glossy pill call-to-action with deep shadow + arrow slide-in
@@ -21,6 +22,8 @@ interface CtaButtonProps {
   variant?: "default" | "outline"
   external?: boolean
   className?: string
+  trackingEvent?: string
+  trackingProperties?: Record<string, unknown>
 }
 
 export function CtaButton({
@@ -30,6 +33,8 @@ export function CtaButton({
   variant = "default",
   external,
   className,
+  trackingEvent,
+  trackingProperties,
 }: CtaButtonProps) {
   const classes = cn(
     "group/cta relative inline-flex items-center rounded-full whitespace-nowrap",
@@ -74,12 +79,26 @@ export function CtaButton({
   )
 
   if (href) {
+    const linkProps = {
+      className: classes,
+      ...(external ? { target: "_blank", rel: "noopener noreferrer" } : {}),
+    }
+
+    if (trackingEvent) {
+      return (
+        <TrackedLink
+          href={href}
+          event={trackingEvent}
+          properties={trackingProperties}
+          {...linkProps}
+        >
+          {content}
+        </TrackedLink>
+      )
+    }
+
     return (
-      <Link
-        href={href}
-        className={classes}
-        {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-      >
+      <Link href={href} {...linkProps}>
         {content}
       </Link>
     )
