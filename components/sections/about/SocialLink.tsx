@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import posthog from "posthog-js"
 import { motion, useSpring, useMotionValue, useTransform } from "framer-motion"
 import type { LucideIcon } from "lucide-react"
 import Image from "next/image"
@@ -73,6 +74,12 @@ export default function SocialLink({
           onMouseEnter={() => setIsHovered(true)}
           onMouseLeave={() => setIsHovered(false)}
           onMouseMove={handleMouseMove}
+          onClick={() =>
+            posthog.capture("outbound_link_clicked", {
+              platform: label.toLowerCase(),
+              location: "about",
+            })
+          }
           className="group flex w-full items-center justify-between border-b border-border py-4 transition-colors duration-300 hover:border-foreground/14"
         >
           <div className="flex items-center gap-4">
