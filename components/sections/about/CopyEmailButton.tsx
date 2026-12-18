@@ -1,6 +1,7 @@
 "use client"
 
 import { Mail } from "lucide-react"
+import posthog from "posthog-js"
 import { useToast } from "@/components/zenblocks/toast"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 
@@ -11,6 +12,7 @@ export function CopyEmailButton({ email }: { email: string }) {
   const copyEmail = async () => {
     try {
       await navigator.clipboard.writeText(email)
+      posthog.capture("email_copied", { location: "about" })
       toast({ variant: "success", title: "Copied", description: "Email copied to clipboard" })
     } catch {
       toast({ variant: "error", title: "Failed", description: "Could not copy" })

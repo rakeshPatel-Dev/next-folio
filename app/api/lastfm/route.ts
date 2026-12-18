@@ -1,4 +1,5 @@
-import { NextResponse } from "next/server"
+import { after, NextResponse } from "next/server"
+import { flushPostHogLogs, posthogLog } from "@/lib/posthog-logs"
 
 const CACHE_SECONDS = 60
 
@@ -31,6 +32,8 @@ export async function GET() {
 
   // Non-critical widget — fail soft so the portfolio still renders
   if (!username || !apiKey) {
+    posthogLog("warn", "Last.fm credentials not configured; returning empty track")
+    after(flushPostHogLogs)
     return NextResponse.json(
       { track: null },
       {
@@ -59,6 +62,8 @@ export async function GET() {
     })
 
     if (!response.ok) {
+      posthogLog("error", "Last.fm request failed", { status: response.status })
+      after(flushPostHogLogs)
       return NextResponse.json({ track: null, error: "Last.fm request failed" }, { status: 502 })
     }
 
@@ -69,6 +74,8 @@ export async function GET() {
     }
 
     if (data.error) {
+      posthogLog("error", "Last.fm API returned an error", { lastfm_error_code: data.error })
+      after(flushPostHogLogs)
       return NextResponse.json(
         { track: null, error: data.message || "Last.fm API error" },
         { status: 502 },
@@ -109,6 +116,10 @@ export async function GET() {
     )
   } catch (error) {
     console.error("Last.fm error:", error instanceof Error ? error.message : error)
+    posthogLog("error", "Unable to connect to Last.fm", {
+      error_type: error instanceof Error ? error.name : "unknown",
+    })
+    after(flushPostHogLogs)
 
     return NextResponse.json(
       { track: null, error: "Unable to connect to Last.fm" },

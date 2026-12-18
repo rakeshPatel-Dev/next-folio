@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import posthog from "posthog-js"
 import { useForm, ValidationError } from "@formspree/react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -18,7 +19,7 @@ const FIELD_CLASS = cn(
 )
 
 export function ContactForm() {
-  const [formState, handleSubmit] = useForm("mykvgajk")
+  const [formState, submitToFormspree] = useForm("mykvgajk")
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -27,6 +28,11 @@ export function ContactForm() {
 
   const updateField = (field: keyof typeof formData, value: string) => {
     setFormData((current) => ({ ...current, [field]: value }))
+  }
+
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    posthog.capture("contact_form_submitted", { message_length: formData.message.length })
+    return submitToFormspree(e)
   }
 
   if (formState.succeeded) {

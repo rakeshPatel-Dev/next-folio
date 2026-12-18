@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import posthog from "posthog-js"
 import { Code } from "lucide-react"
 import { cn } from "@/lib/utils"
 import type { ProjectType } from "@/lib/projectSource"
@@ -89,6 +90,12 @@ const ProjectCard = React.forwardRef<HTMLDivElement, ProjectCardProps>(
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="Live website"
+                    onClick={() =>
+                      posthog.capture("project_link_clicked", {
+                        project_slug: project.slug,
+                        link_type: "live_site",
+                      })
+                    }
                     className="inline-flex rounded-full p-2 text-muted-foreground transition-colors duration-300 hover:bg-muted hover:text-foreground"
                   >
                     <WorldIcon size={18} />
@@ -106,6 +113,12 @@ const ProjectCard = React.forwardRef<HTMLDivElement, ProjectCardProps>(
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="Source code"
+                    onClick={() =>
+                      posthog.capture("project_link_clicked", {
+                        project_slug: project.slug,
+                        link_type: "source_code",
+                      })
+                    }
                     className="inline-flex rounded-full p-2 text-muted-foreground transition-colors duration-300 hover:bg-muted hover:text-foreground"
                   >
                     <GithubIcon size={18} />

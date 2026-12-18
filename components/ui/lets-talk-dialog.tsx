@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect } from "react"
+import posthog from "posthog-js"
 import { ArrowUpRight, CalendarClock, MessageSquare, XIcon } from "lucide-react"
 import Link from "next/link"
 import { motion, AnimatePresence } from "motion/react"
@@ -82,7 +83,14 @@ export function LetsTalkDialog({ open, onClose }: LetsTalkDialogProps) {
             </div>
 
             <div className="space-y-2">
-              <Link href="/contact" onClick={onClose} className={optionClass}>
+              <Link
+                href="/contact"
+                onClick={() => {
+                  posthog.capture("lets_talk_option_selected", { option: "contact_form" })
+                  onClose()
+                }}
+                className={optionClass}
+              >
                 <span className={iconWrapClass}>
                   <MessageSquare className="size-4.5 text-foreground" />
                 </span>
@@ -95,7 +103,10 @@ export function LetsTalkDialog({ open, onClose }: LetsTalkDialogProps) {
                   href={calLink}
                   target="_blank"
                   rel="noopener noreferrer"
-                  onClick={onClose}
+                  onClick={() => {
+                    posthog.capture("lets_talk_option_selected", { option: "cal_com" })
+                    onClose()
+                  }}
                   className={optionClass}
                 >
                   <span className={iconWrapClass}>
