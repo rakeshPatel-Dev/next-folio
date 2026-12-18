@@ -1,6 +1,7 @@
 "use client"
 
 import { ChevronRight } from "lucide-react"
+import posthog from "posthog-js"
 import { motion, AnimatePresence } from "framer-motion"
 import { useState } from "react"
 import IconRenderer from "@/components/ui/IconRenderer"
@@ -45,7 +46,15 @@ export function ExpList({ items }: { items: Experience[] }) {
             <button
               type="button"
               className="group w-full cursor-pointer text-left"
-              onClick={() => setExpandedId(isExpanded ? null : idx)}
+              onClick={() => {
+                if (!isExpanded) {
+                  posthog.capture("experience_expanded", {
+                    company: exp.company,
+                    role: exp.role,
+                  })
+                }
+                setExpandedId(isExpanded ? null : idx)
+              }}
               aria-expanded={isExpanded}
             >
               <div className="flex flex-col gap-2 lg:flex-row lg:items-start lg:justify-between">
