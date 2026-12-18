@@ -35,13 +35,19 @@ export default function BlogSection({ showCount = 3 }: BlogSectionProps) {
             date={formatDate(blog.publishedAt || blog.createdAt)}
             link={`/blog/${blog.slug}`}
             priority={index === 0}
+            location="home"
           />
         ))}
       </div>
 
       <div className="mt-10 flex w-full justify-center">
         <MagneticHover strength={0.4}>
-          <CtaButton href="/blog" label="Read More" />
+          <CtaButton
+            href="/blog"
+            label="Read More"
+            trackingEvent="cta_clicked"
+            trackingProperties={{ label: "Read More", location: "home_blog" }}
+          />
         </MagneticHover>
       </div>
     </section>

@@ -11,6 +11,7 @@ import { Calendar, Clock, User, ArrowLeft, Redo2, Undo2 } from "lucide-react"
 import Link from "next/link"
 import { BlogRowCard } from "@/components/blog/blog-row-card"
 import { BlogShare } from "@/components/blog/BlogShare"
+import { BlogReadTracker } from "@/components/blog/BlogReadTracker"
 import { Comments } from "@/components/blog/Comments"
 import { calculateReadTimeFromWordCount } from "@/lib/read-time"
 import { Separator } from "@/components/ui/separator"
@@ -140,6 +141,7 @@ export default async function BlogDetailPage({ params }: BlogDetailPageProps) {
           { name: blogMeta.title, href: `/blog/${blogMeta.slug}` },
         ]}
       />
+      <BlogReadTracker slug={blogMeta.slug} />
 
       {/* Back Button */}
       <div className="mx-auto max-w-3xl pt-8 pb-8">
@@ -296,6 +298,7 @@ export default async function BlogDetailPage({ params }: BlogDetailPageProps) {
                   },
                 )}
                 link={`/blog/${relatedBlog.slug}`}
+                location="related"
               />
             ))}
           </div>
