@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import posthog from "posthog-js"
 import { useForm, ValidationError } from "@formspree/react"
 import { Button } from "@/components/ui/button"
@@ -25,13 +25,30 @@ export function ContactForm() {
     email: "",
     message: "",
   })
+  const submittedLength = useRef(0)
+  const trackedSubmission = useRef(false)
+
+  useEffect(() => {
+    if (formState.succeeded && !trackedSubmission.current) {
+      trackedSubmission.current = true
+      posthog.capture("contact_form_submitted", { message_length: submittedLength.current })
+    }
+  }, [formState.succeeded])
+
+  useEffect(() => {
+    if (formState.errors && !trackedSubmission.current) {
+      trackedSubmission.current = true
+      posthog.capture("contact_form_failed", { message_length: submittedLength.current })
+    }
+  }, [formState.errors])
 
   const updateField = (field: keyof typeof formData, value: string) => {
     setFormData((current) => ({ ...current, [field]: value }))
   }
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
-    posthog.capture("contact_form_submitted", { message_length: formData.message.length })
+    submittedLength.current = formData.message.length
+    trackedSubmission.current = false
     return submitToFormspree(e)
   }
 
