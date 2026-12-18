@@ -1,4 +1,7 @@
+"use client"
+
 import type { ReactNode } from "react"
+import posthog from "posthog-js"
 import { ExpandIcon, type ExpandIconProps } from "@/components/ui/expand-icon"
 import { cn } from "@/lib/utils"
 
@@ -21,6 +24,7 @@ export type SocialIconProps = {
   iconSize?: number
   labelWidthClass?: string
   className?: string
+  location?: string
   brandIconProps?: ExpandIconProps["brandIconProps"]
 }
 
@@ -37,6 +41,7 @@ export function SocialIcon({
   iconSize = socialIconConfig.iconSize,
   labelWidthClass = socialIconConfig.labelWidthClass,
   className,
+  location = "hero",
   brandIconProps,
 }: SocialIconProps) {
   return (
@@ -45,6 +50,12 @@ export function SocialIcon({
       target="_blank"
       rel="noopener noreferrer"
       aria-label={label}
+      onClick={() =>
+        posthog.capture("outbound_link_clicked", {
+          platform: label.toLowerCase(),
+          location,
+        })
+      }
       className={cn(
         "group/expand relative z-0 inline-flex h-11 items-center rounded-full p-1 pr-1 text-primary",
         "border border-foreground/10 bg-background/60 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] backdrop-blur-md",

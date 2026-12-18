@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import posthog from "posthog-js"
 import { Check, Facebook, Linkedin, Link2 } from "lucide-react"
 import { SiX } from "@/components/icons"
 import { TooltipIcon } from "@/components/ui/tooltip-icon"
@@ -44,6 +45,7 @@ export function BlogShare({ title, url }: BlogShareProps) {
     try {
       await navigator.clipboard.writeText(url)
       setCopied(true)
+      posthog.capture("blog_post_shared", { method: "copy_link", post_title: title })
       setTimeout(() => setCopied(false), 2000)
     } catch {}
   }
@@ -57,6 +59,7 @@ export function BlogShare({ title, url }: BlogShareProps) {
           href={href}
           color={color}
           colorDark={colorDark}
+          onClick={() => posthog.capture("blog_post_shared", { method: label, post_title: title })}
           size={28}
           iconSize={15}
           icon={<Icon aria-hidden />}

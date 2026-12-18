@@ -1,6 +1,7 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useRef, useState } from "react"
+import posthog from "posthog-js"
 import { useForm, ValidationError } from "@formspree/react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -18,15 +19,37 @@ const FIELD_CLASS = cn(
 )
 
 export function ContactForm() {
-  const [formState, handleSubmit] = useForm("mykvgajk")
+  const [formState, submitToFormspree] = useForm("mykvgajk")
   const [formData, setFormData] = useState({
     name: "",
     email: "",
     message: "",
   })
+  const submittedLength = useRef(0)
+  const trackedSubmission = useRef(false)
+
+  useEffect(() => {
+    if (formState.succeeded && !trackedSubmission.current) {
+      trackedSubmission.current = true
+      posthog.capture("contact_form_submitted", { message_length: submittedLength.current })
+    }
+  }, [formState.succeeded])
+
+  useEffect(() => {
+    if (formState.errors && !trackedSubmission.current) {
+      trackedSubmission.current = true
+      posthog.capture("contact_form_failed", { message_length: submittedLength.current })
+    }
+  }, [formState.errors])
 
   const updateField = (field: keyof typeof formData, value: string) => {
     setFormData((current) => ({ ...current, [field]: value }))
+  }
+
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    submittedLength.current = formData.message.length
+    trackedSubmission.current = false
+    return submitToFormspree(e)
   }
 
   if (formState.succeeded) {

@@ -1,11 +1,17 @@
 import { createMDX } from "fumadocs-mdx/next"
 
+// Proxy PostHog to the region in NEXT_PUBLIC_POSTHOG_HOST: us.i.posthog.com or eu.i.posthog.com
+const posthogApiHost = new URL(process.env.NEXT_PUBLIC_POSTHOG_HOST || "https://us.i.posthog.com")
+  .hostname
+const posthogAssetHost = posthogApiHost.replace(".i.posthog.com", "-assets.i.posthog.com")
+
 const cspHeader = `
     default-src 'self';
     script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cloud.umami.is https://va.vercel-scripts.com https://utteranc.es;
     style-src 'self' 'unsafe-inline';
     img-src 'self' blob: data: https:;
     font-src 'self' data: https:;
+    worker-src 'self' blob:;
     connect-src 'self' https://cloud.umami.is https://api-gateway.umami.dev https://*.vercel-insights.com https://*.vercel-scripts.com https://ws.audioscrobbler.com;
     frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com https://*.loom.com https://utteranc.es;
     media-src 'self' https:;
@@ -56,6 +62,24 @@ const nextConfig = {
   agentRules: false,
   // Typecheck via `tsc --noEmit` (full next type phase OOMs on 8GB machines)
   typescript: { ignoreBuildErrors: true },
+  async rewrites() {
+    return [
+      {
+        source: "/ingest/static/:path*",
+        destination: `https://${posthogAssetHost}/static/:path*`,
+      },
+      {
+        source: "/ingest/array/:path*",
+        destination: `https://${posthogAssetHost}/array/:path*`,
+      },
+      {
+        source: "/ingest/:path*",
+        destination: `https://${posthogApiHost}/:path*`,
+      },
+    ]
+  },
+  // Required to support PostHog trailing slash API requests
+  skipTrailingSlashRedirect: true,
   async headers() {
     return [
       {

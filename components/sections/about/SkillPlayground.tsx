@@ -1,6 +1,7 @@
 "use client"
 
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react"
+import posthog from "posthog-js"
 import { motion, useAnimationControls, useReducedMotion } from "motion/react"
 import { BrandIcon } from "@/components/ui/brand-icon"
 import IconRenderer from "@/components/ui/IconRenderer"
@@ -49,7 +50,10 @@ export default function SkillPlayground({ skills, className }: SkillPlaygroundPr
   const canDrag = finePointer && !reduceMotion
 
   const settle = useCallback(() => setResetToken((t) => t + 1), [])
-  const markScattered = useCallback(() => setScattered(true), [])
+  const markScattered = useCallback(() => {
+    if (!scattered) posthog.capture("skill_playground_dragged")
+    setScattered(true)
+  }, [scattered])
 
   return (
     <div className={cn("relative", className)}>
@@ -82,7 +86,10 @@ export default function SkillPlayground({ skills, className }: SkillPlaygroundPr
             </span>
             <button
               type="button"
-              onClick={settle}
+              onClick={() => {
+                settle()
+                posthog.capture("skill_playground_settled")
+              }}
               className={cn(
                 "font-mono text-[10px] tracking-[0.18em] uppercase transition-colors duration-200",
                 scattered

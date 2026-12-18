@@ -3,7 +3,8 @@
 
 import { BlogRowCard } from "@/components/blog/blog-row-card"
 import { calculateReadTimeFromWordCount } from "@/lib/read-time"
-import { useState, useMemo } from "react"
+import { useState, useMemo, useRef, useEffect } from "react"
+import posthog from "posthog-js"
 import { Filter, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -15,7 +16,7 @@ import {
   DropdownMenuLabel,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import Image from "next/image";
+import Image from "next/image"
 
 type Blog = {
   _id: string
@@ -39,6 +40,23 @@ export default function BlogPageClient({ initialBlogs }: BlogPageClientProps) {
   // Filter states
   const [searchQuery, setSearchQuery] = useState("")
   const [selectedTags, setSelectedTags] = useState<string[]>([])
+  const searchTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  useEffect(() => {
+    return () => {
+      if (searchTimer.current) clearTimeout(searchTimer.current)
+    }
+  }, [])
+
+  const handleSearchChange = (value: string) => {
+    setSearchQuery(value)
+    if (searchTimer.current) clearTimeout(searchTimer.current)
+    const query = value.trim()
+    if (!query) return
+    searchTimer.current = setTimeout(() => {
+      posthog.capture("blog_search", { query_length: query.length })
+    }, 500)
+  }
 
   // Extract unique tags from initial blogs
   const availableTags = useMemo(() => {
@@ -86,7 +104,9 @@ export default function BlogPageClient({ initialBlogs }: BlogPageClientProps) {
   const activeFiltersCount = (searchQuery ? 1 : 0) + selectedTags.length
 
   const toggleTag = (tag: string) => {
+    const removing = selectedTags.includes(tag)
     setSelectedTags((prev) => (prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag]))
+    posthog.capture("blog_filter_applied", { tag, action: removing ? "removed" : "added" })
   }
 
   return (
@@ -110,7 +130,7 @@ export default function BlogPageClient({ initialBlogs }: BlogPageClientProps) {
               type="search"
               placeholder="Search blogs..."
               value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
+              onChange={(e) => handleSearchChange(e.target.value)}
               className="w-full"
             />
           </div>
@@ -207,6 +227,7 @@ export default function BlogPageClient({ initialBlogs }: BlogPageClientProps) {
               date={formatDate(blog.publishedAt || blog.createdAt)}
               link={`/blog/${blog.slug}`}
               priority={index === 0}
+              location="blog"
             />
           ))}
         </div>
@@ -226,8 +247,13 @@ function EmptyState({
   return (
     <div className="py-20 text-center">
       <div className="mb-4">
-
-        <Image src="/icons/no-data.png" alt="No data" width={96} height={100} className="mx-auto mb-2" />
+        <Image
+          src="/icons/no-data.png"
+          alt="No data"
+          width={96}
+          height={100}
+          className="mx-auto mb-2"
+        />
       </div>
       <h3 className="mb-2 text-lg font-semibold">
         {hasFilters ? "No posts match your filters" : "No blog posts yet"}

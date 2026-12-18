@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import posthog from "posthog-js"
 import { Compass } from "lucide-react"
 import { InspirationsDialog } from "@/components/ui/inspirations-dialog"
 
@@ -23,7 +24,10 @@ const Footer = () => {
       <FooterCopy />
       <button
         type="button"
-        onClick={() => setShowInspirations(true)}
+        onClick={() => {
+          posthog.capture("inspirations_opened")
+          setShowInspirations(true)
+        }}
         className="group inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm text-muted-foreground transition-colors duration-150 ease-out hover:text-foreground focus-visible:ring-2 focus-visible:ring-foreground/20 focus-visible:outline-none active:bg-foreground/5"
       >
         <Compass className="size-3.5 transition-transform duration-200 ease-out group-hover:rotate-45" />
@@ -33,11 +37,19 @@ const Footer = () => {
         aria-label="Machine-readable site files"
         className="mt-2 flex items-center gap-2 text-xs text-muted-foreground"
       >
-        <a href="/sitemap.xml" className={machineLink}>
+        <a
+          href="/sitemap.xml"
+          onClick={() => posthog.capture("machine_file_clicked", { file: "sitemap.xml" })}
+          className={machineLink}
+        >
           sitemap.xml
         </a>
         <span aria-hidden="true">&middot;</span>
-        <a href="/llms.txt" className={machineLink}>
+        <a
+          href="/llms.txt"
+          onClick={() => posthog.capture("machine_file_clicked", { file: "llms.txt" })}
+          className={machineLink}
+        >
           llms.txt
         </a>
       </nav>

@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import posthog from "posthog-js"
 import { FileText, ArrowUpRight } from "lucide-react"
 import { cn } from "@/lib/utils"
 import Link from "next/link"
@@ -17,6 +18,7 @@ export interface BlogRowCardProps {
   date: string
   link: string
   priority?: boolean
+  location?: string
 }
 
 const blurDataURL =
@@ -34,6 +36,7 @@ const BlogRowCard = React.forwardRef<HTMLDivElement, BlogRowCardProps>(
       date,
       link,
       priority = false,
+      location = "blog",
     },
     ref,
   ) => {
@@ -53,6 +56,12 @@ const BlogRowCard = React.forwardRef<HTMLDivElement, BlogRowCardProps>(
           <Link
             href={link}
             aria-label={`${title} — read article`}
+            onClick={() =>
+              posthog.capture("blog_post_clicked", {
+                post_slug: link.replace(/^\/blog\//, ""),
+                location,
+              })
+            }
             className="absolute inset-0 z-40 outline-none focus-visible:ring-2 focus-visible:ring-primary"
           />
 

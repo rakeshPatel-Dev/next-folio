@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react"
 import Link from "next/link"
+import posthog from "posthog-js"
 import { usePathname } from "next/navigation"
 import { headerData } from "@/data/headerData"
 import { cn } from "@/lib/utils"
@@ -122,7 +123,17 @@ const Header = () => {
                             href={data.href}
                             target="_blank"
                             rel="noopener noreferrer"
-                            onClick={() => setIsMenuOpen(false)}
+                            onClick={() => {
+                              setIsMenuOpen(false)
+                              if (data.label === "Resume") {
+                                posthog.capture("resume_clicked", { location: "header_mobile" })
+                              } else {
+                                posthog.capture("outbound_link_clicked", {
+                                  platform: data.label.toLowerCase(),
+                                  location: "header_mobile",
+                                })
+                              }
+                            }}
                             className={cn(linkClasses, "justify-between")}
                           >
                             {data.label}
@@ -147,6 +158,7 @@ const Header = () => {
                     type="button"
                     onClick={() => {
                       setIsMenuOpen(false)
+                      posthog.capture("lets_talk_opened", { location: "header_mobile" })
                       setIsTalkOpen(true)
                     }}
                     className="mt-1 flex min-h-12 items-center justify-between rounded-xl bg-foreground px-4 text-base font-semibold text-background active:scale-[0.98] dark:bg-white dark:text-black"
@@ -231,6 +243,16 @@ const Header = () => {
                         target="_blank"
                         rel="noopener noreferrer"
                         aria-label={data.label}
+                        onClick={() => {
+                          if (data.label === "Resume") {
+                            posthog.capture("resume_clicked", { location: "header_desktop" })
+                          } else {
+                            posthog.capture("outbound_link_clicked", {
+                              platform: data.label.toLowerCase(),
+                              location: "header_desktop",
+                            })
+                          }
+                        }}
                         className={sharedClassName}
                         style={sharedStyle}
                       >
@@ -282,7 +304,10 @@ const Header = () => {
                   >
                     <button
                       type="button"
-                      onClick={() => setIsTalkOpen(true)}
+                      onClick={() => {
+                        posthog.capture("lets_talk_opened", { location: "header_desktop" })
+                        setIsTalkOpen(true)
+                      }}
                       className={cn(
                         "group/cta relative mr-1 inline-flex items-center rounded-full whitespace-nowrap",
                         "bg-foreground px-4 py-1.5 dark:bg-white",

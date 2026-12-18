@@ -9,6 +9,7 @@ import { SectionHeading } from "@/components/sections/section-heading"
 import { heroTech, heroSocial, techTiles } from "@/data/hero"
 import { getIconColors } from "@/lib/icon-map"
 import { Button } from "../ui/button"
+import { TrackedLink } from "../ui/tracked-link"
 import type { CSSProperties } from "react"
 
 /** Brand-filled app-icon tiles for the dock under the hero. */
@@ -57,9 +58,15 @@ export default function HeroData() {
               variant="outline"
               className="mt-4 inline-block rounded-full border-foreground/20 bg-transparent transition-colors duration-300 hover:border-foreground/40 hover:bg-foreground/5 sm:hidden"
             >
-              <a href={resumeLink} target="_blank" rel="noopener noreferrer">
+              <TrackedLink
+                href={resumeLink}
+                target="_blank"
+                rel="noopener noreferrer"
+                event="resume_clicked"
+                properties={{ location: "hero_mobile" }}
+              >
                 Resume
-              </a>
+              </TrackedLink>
             </Button>
           )}
 
@@ -116,6 +123,7 @@ export default function HeroData() {
                 colorDark={colorDark}
                 labelWidthClass={labelWidthClass}
                 icon={<Icon strokeWidth={1.75} />}
+                location="hero"
               />
             ))}
           </div>

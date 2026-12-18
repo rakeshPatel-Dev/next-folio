@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useEffect, useMemo } from "react"
+import posthog from "posthog-js"
 import { createPortal } from "react-dom"
 import { motion, AnimatePresence, type Transition } from "motion/react"
 import { X } from "lucide-react"
@@ -283,6 +284,11 @@ export function DynamicIslandTOC({
                       onMouseLeave={() => setHoveredId(null)}
                       onClick={(e) => {
                         e.stopPropagation()
+                        posthog.capture("toc_heading_clicked", {
+                          heading: h.text,
+                          level: h.level,
+                          page_path: window.location.pathname,
+                        })
                         const yOffset = -80
                         const y = h.element.getBoundingClientRect().top + window.scrollY + yOffset
                         window.scrollTo({ top: y, behavior: "smooth" })

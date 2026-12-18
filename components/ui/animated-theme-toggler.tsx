@@ -1,5 +1,6 @@
 "use client"
 import { forwardRef, useCallback, useRef } from "react"
+import posthog from "posthog-js"
 import { Moon, Sun } from "lucide-react"
 import { flushSync } from "react-dom"
 import { useTheme } from "next-themes"
@@ -43,6 +44,7 @@ export const AnimatedThemeToggler = forwardRef<HTMLButtonElement, AnimatedThemeT
       if (!buttonRef.current) return
 
       const nextTheme = isDark ? "light" : "dark"
+      posthog.capture("theme_changed", { to: nextTheme, method: "button" })
       if (typeof document.startViewTransition !== "function") {
         setTheme(nextTheme)
         return

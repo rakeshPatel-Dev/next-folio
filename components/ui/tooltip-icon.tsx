@@ -15,7 +15,7 @@ export type TooltipIconProps = {
   className?: string
   /** Render the icon as an external link. */
   href?: string
-  /** Render the icon as a button (no href). */
+  /** Render the icon as a button (no href); with href, runs on link click. */
   onClick?: () => void
   brandIconProps?: Omit<
     BrandIconProps,
@@ -57,6 +57,7 @@ export function TooltipIcon({
             target="_blank"
             rel="noopener noreferrer"
             aria-label={label}
+            onClick={onClick}
             className={badgeClass}
           >
             {badge}

@@ -1,7 +1,7 @@
 import { PUBLIC_CONTACT_METADATA } from "@/lib/metadata"
 import { ContactForm } from "@/components/contact/contact-form"
 import { ArrowUpRight } from "lucide-react"
-import Link from "next/link"
+import { TrackedLink } from "@/components/ui/tracked-link"
 import { siteConfig } from "@/lib/site-config"
 
 export const metadata = PUBLIC_CONTACT_METADATA
@@ -21,8 +21,10 @@ const Page = () => {
       </div>
 
       {/* Direct contact */}
-      <Link
+      <TrackedLink
         href={`mailto:${siteConfig.author.email}`}
+        event="email_link_clicked"
+        properties={{ location: "contact_page" }}
         className="group mb-10 flex items-center justify-between border-y border-border/60 py-4 text-sm transition-colors hover:text-foreground"
       >
         <span className="text-muted-foreground">Direct line</span>
@@ -30,7 +32,7 @@ const Page = () => {
           {siteConfig.author.email}
           <ArrowUpRight className="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
         </span>
-      </Link>
+      </TrackedLink>
 
       {/* Form */}
       <ContactForm />

@@ -1,6 +1,7 @@
 "use client"
 
 import { motion } from "motion/react"
+import posthog from "posthog-js"
 import { ArrowUpRight, SquareTerminal } from "lucide-react"
 
 const SHELL_URL = "https://shell.rakeshpatel.me"
@@ -20,6 +21,7 @@ export function TerminalFab() {
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Terminal — open shell.rakeshpatel.me"
+        onClick={() => posthog.capture("terminal_clicked", { url: SHELL_URL })}
         whileHover={{ scale: 1.04 }}
         whileTap={{ scale: 0.96 }}
         transition={{ type: "spring", stiffness: 520, damping: 18, mass: 0.6 }}

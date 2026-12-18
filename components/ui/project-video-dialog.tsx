@@ -4,6 +4,7 @@ import { useEffect, useState } from "react"
 import { Play, XIcon } from "lucide-react"
 import { motion } from "motion/react"
 import { createPortal } from "react-dom"
+import posthog from "posthog-js"
 
 import { cn } from "@/lib/utils"
 import Image from "next/image"
@@ -140,7 +141,10 @@ export function ProjectVideoDialog({
         type="button"
         aria-label="Play video"
         className="group relative cursor-pointer border-0 bg-transparent p-0"
-        onClick={() => setIsVideoOpen(true)}
+        onClick={() => {
+          posthog.capture("project_video_opened", { video_src: videoSrc })
+          setIsVideoOpen(true)
+        }}
       >
         <Image
           src={thumbnailSrc}

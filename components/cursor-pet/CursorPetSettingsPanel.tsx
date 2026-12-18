@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useRef, useState, type ReactNode } from "react"
+import posthog from "posthog-js"
 import Image from "next/image"
 import { AnimatePresence, motion } from "motion/react"
 import { Cat, RotateCcw, Settings, X } from "lucide-react"
@@ -24,9 +25,10 @@ type SliderRowProps = {
   step: number
   display: string
   onChange: (value: number) => void
+  onCommit?: (value: number) => void
 }
 
-function SliderRow({ label, value, min, max, step, display, onChange }: SliderRowProps) {
+function SliderRow({ label, value, min, max, step, display, onChange, onCommit }: SliderRowProps) {
   return (
     <div className="space-y-1.5">
       <div className="flex items-baseline justify-between gap-3">
@@ -41,6 +43,9 @@ function SliderRow({ label, value, min, max, step, display, onChange }: SliderRo
         step={step}
         onValueChange={([next]) => {
           if (typeof next === "number") onChange(next)
+        }}
+        onValueCommit={([next]) => {
+          if (typeof next === "number") onCommit?.(next)
         }}
       />
     </div>
@@ -151,7 +156,10 @@ export function CursorPetSettingsPanel() {
                 <Switch
                   id="cursor-pet-enabled"
                   checked={settings.enabled}
-                  onCheckedChange={(checked) => setSetting("enabled", checked)}
+                  onCheckedChange={(checked) => {
+                    setSetting("enabled", checked)
+                    posthog.capture("cursor_pet_toggled", { enabled: checked })
+                  }}
                 />
               </div>
 
@@ -162,6 +170,12 @@ export function CursorPetSettingsPanel() {
                   {...CURSOR_PET_LIMITS.autoSleepAfter}
                   display={seconds(settings.autoSleepAfter)}
                   onChange={(value) => setSetting("autoSleepAfter", value)}
+                  onCommit={(value) =>
+                    posthog.capture("cursor_pet_settings_changed", {
+                      setting: "autoSleepAfter",
+                      value,
+                    })
+                  }
                 />
                 <SliderRow
                   label="Nap duration"
@@ -169,6 +183,12 @@ export function CursorPetSettingsPanel() {
                   {...CURSOR_PET_LIMITS.sleepDuration}
                   display={seconds(settings.sleepDuration)}
                   onChange={(value) => setSetting("sleepDuration", value)}
+                  onCommit={(value) =>
+                    posthog.capture("cursor_pet_settings_changed", {
+                      setting: "sleepDuration",
+                      value,
+                    })
+                  }
                 />
                 <SliderRow
                   label="Speed"
@@ -176,6 +196,9 @@ export function CursorPetSettingsPanel() {
                   {...CURSOR_PET_LIMITS.speed}
                   display={`${settings.speed.toFixed(2)}×`}
                   onChange={(value) => setSetting("speed", value)}
+                  onCommit={(value) =>
+                    posthog.capture("cursor_pet_settings_changed", { setting: "speed", value })
+                  }
                 />
                 <SliderRow
                   label="Size"
@@ -183,6 +206,9 @@ export function CursorPetSettingsPanel() {
                   {...CURSOR_PET_LIMITS.scale}
                   display={`${settings.scale.toFixed(2)}×`}
                   onChange={(value) => setSetting("scale", value)}
+                  onCommit={(value) =>
+                    posthog.capture("cursor_pet_settings_changed", { setting: "scale", value })
+                  }
                 />
               </Row>
             </div>
