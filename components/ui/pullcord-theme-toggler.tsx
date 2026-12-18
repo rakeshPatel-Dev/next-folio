@@ -1,5 +1,6 @@
 "use client"
 import { useState } from "react"
+import posthog from "posthog-js"
 import { PullCord } from "pullcord"
 import "pullcord/pullcord.css"
 import { useTheme } from "next-themes"
@@ -27,7 +28,11 @@ export function PullCordThemeToggler() {
       }
     >
       <PullCord
-        onPull={() => setTheme(dark ? "light" : "dark")}
+        onPull={() => {
+          const nextTheme = dark ? "light" : "dark"
+          setTheme(nextTheme)
+          posthog.capture("theme_changed", { to: nextTheme, method: "pullcord" })
+        }}
         pulled={!dark}
         className="hidden md:block"
         ariaLabel="Toggle theme"
