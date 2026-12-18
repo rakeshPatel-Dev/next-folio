@@ -15,13 +15,14 @@ import GithubIcon from "../ui/github-icon"
 interface ProjectCardProps {
   project: ProjectType
   priority?: boolean
+  location?: string
 }
 
 const blurDataURL =
   "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0nNzAwJyBoZWlnaHQ9JzQ3NScgdmlld0JveD0nMCAwIDcwMCA0NzUnIHhtbG5zPSdodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2Zyc+PHJlY3Qgd2lkdGg9JzcwMCcgaGVpZ2h0PSc0NzUnIGZpbGw9JyMyMjInIC8+PC9zdmc+"
 
 const ProjectCard = React.forwardRef<HTMLDivElement, ProjectCardProps>(
-  ({ project, priority = false }, ref) => {
+  ({ project, priority = false, location = "projects" }, ref) => {
     // Determine the favicon / icon source
     const faviconSrc =
       project.liveUrl && project.faviconUrl
@@ -44,6 +45,12 @@ const ProjectCard = React.forwardRef<HTMLDivElement, ProjectCardProps>(
           <Link
             href={`/projects/${project.slug}`}
             aria-label={`${project.title} — details`}
+            onClick={() =>
+              posthog.capture("project_card_clicked", {
+                project_slug: project.slug,
+                location,
+              })
+            }
             className="absolute inset-0 z-40 outline-none focus-visible:ring-2 focus-visible:ring-primary"
           />
 
@@ -94,6 +101,7 @@ const ProjectCard = React.forwardRef<HTMLDivElement, ProjectCardProps>(
                       posthog.capture("project_link_clicked", {
                         project_slug: project.slug,
                         link_type: "live_site",
+                        location: "card",
                       })
                     }
                     className="inline-flex rounded-full p-2 text-muted-foreground transition-colors duration-300 hover:bg-muted hover:text-foreground"
@@ -117,6 +125,7 @@ const ProjectCard = React.forwardRef<HTMLDivElement, ProjectCardProps>(
                       posthog.capture("project_link_clicked", {
                         project_slug: project.slug,
                         link_type: "source_code",
+                        location: "card",
                       })
                     }
                     className="inline-flex rounded-full p-2 text-muted-foreground transition-colors duration-300 hover:bg-muted hover:text-foreground"

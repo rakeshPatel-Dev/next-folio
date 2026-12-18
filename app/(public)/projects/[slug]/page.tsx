@@ -219,7 +219,18 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
 
           <div className="flex flex-wrap gap-3">
             {project.liveUrl && (
-              <CtaButton href={project.liveUrl} external label="View Live" icon={ExternalLink} />
+              <CtaButton
+                href={project.liveUrl}
+                external
+                label="View Live"
+                icon={ExternalLink}
+                trackingEvent="project_link_clicked"
+                trackingProperties={{
+                  project_slug: project.slug,
+                  link_type: "live_site",
+                  location: "project_detail",
+                }}
+              />
             )}
             {(project.repoUrl || project.githubUrl) && (
               <CtaButton
@@ -228,6 +239,12 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
                 external
                 label="Source Code"
                 icon={Github}
+                trackingEvent="project_link_clicked"
+                trackingProperties={{
+                  project_slug: project.slug,
+                  link_type: "source_code",
+                  location: "project_detail",
+                }}
               />
             )}
           </div>
@@ -309,7 +326,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
             <h2 className="mb-8 text-2xl font-semibold tracking-tight">Related Projects</h2>
             <div className="grid grid-cols-1">
               {relatedProjects.map((related) => (
-                <ProjectCard key={related._id} project={related} />
+                <ProjectCard key={related._id} project={related} location="related" />
               ))}
             </div>
           </section>

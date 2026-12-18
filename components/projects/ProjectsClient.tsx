@@ -23,7 +23,12 @@ export default function ProjectsClient({ initialProjects }: ProjectsClientProps)
       {/* Projects List */}
       <div className="mt-10 grid grid-cols-1">
         {initialProjects.map((project, index) => (
-          <ProjectCard key={project._id} project={project} priority={index === 0} />
+          <ProjectCard
+            key={project._id}
+            project={project}
+            priority={index === 0}
+            location="projects"
+          />
         ))}
       </div>
     </main>
