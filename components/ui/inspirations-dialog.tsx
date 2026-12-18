@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect } from "react"
+import posthog from "posthog-js"
 import { ArrowUpRight, Compass, XIcon } from "lucide-react"
 import Image from "next/image"
 import { motion, AnimatePresence } from "motion/react"
@@ -82,7 +83,10 @@ export function InspirationsDialog({ open, onClose }: InspirationsDialogProps) {
                   href={`https://${domain}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  onClick={onClose}
+                  onClick={() => {
+                    posthog.capture("inspirations_link_clicked", { name, domain })
+                    onClose()
+                  }}
                   aria-label={`${name} — ${domain}`}
                   className={itemClass}
                 >
